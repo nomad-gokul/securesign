@@ -1,0 +1,17 @@
+{
+  "receipt_version": 1,
+  "algorithm": "ECDSA_P256_SHA256",
+  "payload": {
+    "document_name": "sample-agreement.txt",
+    "document_sha256": "9ae247f699b3f0fe593b7817c1025c69d9f8cf4f99ab169be493764e22408e1c",
+    "key_id": "720d6e04-919e-46e6-a11d-2db8bac63bdb",
+    "signature_id": "6d76d4a7-159d-4a2c-b7ea-21d4ba0dfd77",
+    "signed_at": "2026-12-17T10:26:18Z",
+    "signer_id": "demo-user",
+    "signer_name": "gokul",
+    "size": 141,
+    "v": 1
+  },
+  "signature": "MEQCID8nup7ZP8yLUf90huKZx73P3oojJIZlrXFAjrs0SsMVAiBnRmuGG30bDQl6VKlYquO84dcpWlyscR74jN3Hr/uVkw==",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmdyz3z/ly5s4hy/Tjg+LqLi8FWN9\n3NQTdFrBCE3MfMpET8/XtpJsm+KLVDxwyiedLICEGi5dFbRKCyoyRgM+hw==\n-----END PUBLIC KEY-----\n"
+}

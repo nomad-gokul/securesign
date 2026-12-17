@@ -50,6 +50,12 @@ export function VerifyPage() {
         No account needed. Upload the file to look up its signatures. Add the receipt to also check the ECDSA
         signature in your browser with the Web Crypto API, so the file never has to be trusted to the server.
       </p>
+      <p className="muted small">
+        Need something to try? Download a{" "}
+        <a href={`${import.meta.env.BASE_URL}sample/sample-agreement.txt`} download>signed sample file</a> and its{" "}
+        <a href={`${import.meta.env.BASE_URL}sample/sample-agreement.txt.receipt.json`} download>receipt</a>. Then try
+        editing one character of the file before verifying it.
+      </p>
       <form onSubmit={submit} className="stack">
         <label>
           Document

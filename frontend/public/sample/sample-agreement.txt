@@ -1,0 +1,4 @@
+SecureSign sample agreement
+
+This file was signed with an ECDSA P-256 key.
+Change any character and verification will report it as tampered.
