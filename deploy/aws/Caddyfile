@@ -1,0 +1,16 @@
+{$API_DOMAIN} {
+	encode gzip
+
+	@auth path /auth/* /.well-known/*
+	handle @auth {
+		reverse_proxy auth:8000
+	}
+	handle {
+		reverse_proxy signing:8000
+	}
+
+	header -Server
+	log {
+		output stdout
+	}
+}

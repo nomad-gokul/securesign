@@ -1,0 +1,37 @@
+# Local development stack: Postgres + both microservices.
+# Frontend: cd frontend && npm install && npm run dev  (http://localhost:5173)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: securesign
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  auth:
+    build: ./services/auth
+    environment:
+      DATABASE_URL: postgresql://postgres:securesign@db:5432/auth
+      RP_ID: localhost
+      EXPECTED_ORIGINS: http://localhost:5173
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  signing:
+    build: ./services/signing
+    environment:
+      DATABASE_URL: postgresql://postgres:securesign@db:5432/signing
+      AUTH_JWKS_URL: http://auth:8000/.well-known/jwks.json
+      CORS_ORIGINS: http://localhost:5173
+    ports: ["8001:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:
