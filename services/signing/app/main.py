@@ -63,7 +63,10 @@ class TokenVerifier:
             return self._static_key
         with self._lock:
             if self._jwks is None:
-                self._jwks = jwt.PyJWKClient(self.settings.auth_jwks_url, cache_keys=True, lifespan=300)
+                # Generous timeout: on free hosting the auth service may be waking from sleep.
+                self._jwks = jwt.PyJWKClient(
+                    self.settings.auth_jwks_url, cache_keys=True, lifespan=300, timeout=60
+                )
         return self._jwks.get_signing_key_from_jwt(token).key
 
     def verify(self, token: str) -> Principal:

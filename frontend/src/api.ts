@@ -94,6 +94,16 @@ export function onUserChange(fn: (u: User | null) => void) {
 
 export const getUser = () => currentUser;
 
+// The demo backend runs on a free tier that sleeps when idle. Ping both
+// services as soon as the page loads so they are awake by the time they're needed.
+export async function warmUp(): Promise<void> {
+  if (!backendConfigured) return;
+  const ping = (url: string) => fetch(url, { credentials: "omit", cache: "no-store" }).then(() => undefined);
+  const targets = [`${AUTH_API}/auth/healthz`];
+  if (SIGNING_API !== AUTH_API) targets.push(`${SIGNING_API}/healthz`);
+  await Promise.all(targets.map((t) => ping(t).catch(() => undefined)));
+}
+
 async function parse(res: Response) {
   const text = await res.text();
   let data: unknown = null;

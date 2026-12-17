@@ -9,7 +9,7 @@
 
 ## Trust boundaries
 
-1. Browser ↔ API (public internet, TLS terminated by Caddy).
+1. Browser ↔ API (public internet, TLS terminated by the hosting platform: Render, or Caddy on EC2).
 2. Signing service ↔ auth service: the signing service trusts only tokens it can verify with the auth service's JWKS.
 3. Services ↔ PostgreSQL: each service has its own database.
 4. Operators with database access. This is the reason the audit log is hash-chained and private keys are encrypted.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
-import { backendConfigured, getUser, onUserChange, refreshSession, signOut, type User } from "./api";
+import { backendConfigured, getUser, onUserChange, refreshSession, signOut, warmUp, type User } from "./api";
 import { AuthPage } from "./pages/AuthPage";
 import { Dashboard } from "./pages/Dashboard";
 import { Home } from "./pages/Home";
@@ -22,11 +22,19 @@ export default function App() {
   const [route, setRoute] = useState<Route>(readRoute);
   const [user, setUser] = useState<User | null>(getUser());
   const [restoring, setRestoring] = useState(true);
+  const [waking, setWaking] = useState(false);
 
   useEffect(() => {
     const onHash = () => setRoute(readRoute());
     window.addEventListener("hashchange", onHash);
     const off = onUserChange(setUser);
+    let awake = false;
+    const slow = window.setTimeout(() => !awake && setWaking(true), 2500);
+    warmUp().finally(() => {
+      awake = true;
+      window.clearTimeout(slow);
+      setWaking(false);
+    });
     refreshSession().finally(() => setRestoring(false));
     return () => {
       window.removeEventListener("hashchange", onHash);
@@ -68,6 +76,11 @@ export default function App() {
         <div className="banner warn">
           The API servers are not connected to this build yet, so sign-in and signing are disabled. In-browser
           receipt verification still works.
+        </div>
+      )}
+      {waking && (
+        <div className="banner info">
+          Waking up the demo servers. They run on a free tier that sleeps when idle, so this can take up to a minute.
         </div>
       )}
       {backendConfigured && !browserSupportsWebAuthn() && (

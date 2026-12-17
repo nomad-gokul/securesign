@@ -32,10 +32,11 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Set the API_URL repository variable (Settings > Secrets and variables > Actions > Variables)
-          # to the public URL of the API, e.g. https://13-233-10-20.sslip.io
-          VITE_AUTH_API_URL: ${{ vars.API_URL }}
-          VITE_SIGNING_API_URL: ${{ vars.API_URL }}
+          # Repository variables (Settings > Secrets and variables > Actions > Variables):
+          #   AUTH_API_URL and SIGNING_API_URL when the services have separate hosts (Render), or
+          #   API_URL when one reverse proxy serves both (the AWS EC2 + Caddy setup).
+          VITE_AUTH_API_URL: ${{ vars.AUTH_API_URL || vars.API_URL }}
+          VITE_SIGNING_API_URL: ${{ vars.SIGNING_API_URL || vars.API_URL }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

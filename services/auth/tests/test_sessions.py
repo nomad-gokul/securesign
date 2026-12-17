@@ -135,3 +135,16 @@ def test_security_headers_and_cors(client):
 def test_oversized_body_is_rejected(client):
     big = {"ceremony_id": "x", "credential": {"blob": "A" * 100_000}}
     assert client.post("/auth/register/verify", json=big).status_code == 413
+
+
+def test_jwt_key_can_be_derived_from_a_generated_seed(tmp_path):
+    import base64
+    import os
+
+    seed = base64.b64encode(os.urandom(32)).decode()
+    a = make_settings(tmp_path, jwt_key_seed=seed).load_signing_key()
+    b = make_settings(tmp_path, jwt_key_seed=seed).load_signing_key()
+    other = make_settings(tmp_path, jwt_key_seed=base64.b64encode(os.urandom(32)).decode()).load_signing_key()
+    assert a.private_numbers().private_value == b.private_numbers().private_value  # stable across restarts
+    assert a.private_numbers().private_value != other.private_numbers().private_value
+    assert a.curve.name == "secp256r1"

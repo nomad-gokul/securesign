@@ -16,10 +16,8 @@ SecureSign is a small digital-agreement platform with two Python microservices a
 
 ```mermaid
 flowchart LR
-    B["Browser<br/>React + TypeScript<br/>(GitHub Pages)"] -- "WebAuthn ceremony<br/>JSON over HTTPS" --> C[Caddy<br/>TLS, routing]
-    B -- "Bearer JWT<br/>multipart upload" --> C
-    C -- "/auth/*, /.well-known/*" --> A["Auth service<br/>FastAPI"]
-    C -- "/documents/*, /audit/*, /keys/*" --> S["Signing service<br/>FastAPI"]
+    B["Browser<br/>React + TypeScript<br/>(GitHub Pages)"] -- "WebAuthn ceremony<br/>JSON over HTTPS" --> A["Auth service<br/>FastAPI · Docker"]
+    B -- "Bearer JWT<br/>multipart upload" --> S["Signing service<br/>FastAPI · Docker"]
     S -- "fetch JWKS<br/>(verify ES256 tokens)" --> A
     A --> DA[("PostgreSQL<br/>auth db")]
     S --> DS[("PostgreSQL<br/>signing db")]
@@ -102,8 +100,9 @@ The auth tests use a small software FIDO2 authenticator (`services/auth/tests/so
 
 ## Deployment
 
-- **Frontend:** GitHub Pages via `.github/workflows/pages.yml`. Set the repository variable `API_URL` to the API's public URL.
-- **API:** a single AWS EC2 instance (free-tier size) running Docker Compose: PostgreSQL, both services, and Caddy for automatic HTTPS. See [`deploy/aws`](deploy/aws/README.md).
+- **Frontend:** GitHub Pages, deployed by `.github/workflows/pages.yml`. The API URLs come from the repository variables `AUTH_API_URL` and `SIGNING_API_URL`.
+- **API (live demo):** both services run as Docker web services on **Render**, defined in the [`render.yaml`](render.yaml) Blueprint. Each has its own **Neon** serverless PostgreSQL database. Render generates the secrets (JWT key seed, encryption keys) at first deploy. The free tier sleeps when idle, so the first request after a pause takes up to a minute while the client shows a "waking up" notice.
+- **Alternative:** a single AWS EC2 instance running Docker Compose with Caddy for automatic HTTPS. See [`deploy/aws`](deploy/aws/README.md).
 
 ## Repository layout
 
@@ -112,7 +111,7 @@ services/auth/      FastAPI auth service (WebAuthn, JWT, TOTP) + tests
 services/signing/   FastAPI signing service (ECDSA, receipts, audit chain) + tests
 frontend/           React + TypeScript client (Vite)
 e2e/                Browser end-to-end test (Playwright + Chrome virtual authenticator)
-deploy/             Docker Compose, Caddy and EC2 setup script
+deploy/             Docker Compose, Caddy and EC2 setup script (alternative to render.yaml)
 docs/               Threat model
 ```
 

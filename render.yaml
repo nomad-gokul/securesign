@@ -1,0 +1,58 @@
+# Render Blueprint: deploys both microservices on Render's free plan.
+# The PostgreSQL databases live on Neon (free, no expiry); paste each
+# connection string when Render asks for DATABASE_URL.
+#
+# Render free web services cannot receive private-network traffic, so the
+# signing service fetches the auth service's JWKS over its public HTTPS URL.
+services:
+  - type: web
+    name: securesign-auth-gokul
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/auth
+    healthCheckPath: /auth/healthz
+    buildFilter:
+      paths: ["services/auth/**"]
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false # Neon connection string for the "auth" database
+      - key: RP_ID
+        value: nomad-gokul.github.io
+      - key: RP_NAME
+        value: SecureSign
+      - key: EXPECTED_ORIGINS
+        value: https://nomad-gokul.github.io
+      - key: CORS_ORIGINS
+        value: https://nomad-gokul.github.io
+      - key: JWT_KEY_SEED # ES256 token-signing key is derived from this secret
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEY # AES-256-GCM key for TOTP secrets at rest
+        generateValue: true
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+
+  - type: web
+    name: securesign-signing-gokul
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/signing
+    healthCheckPath: /healthz
+    buildFilter:
+      paths: ["services/signing/**"]
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false # Neon connection string for the "signing" database
+      - key: AUTH_JWKS_URL
+        value: https://securesign-auth-gokul.onrender.com/.well-known/jwks.json
+      - key: CORS_ORIGINS
+        value: https://nomad-gokul.github.io
+      - key: KEY_ENCRYPTION_KEY # master key that wraps users' ECDSA private keys
+        generateValue: true
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
